@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareConnect – Healthcare Support Portal</title>
+  <style>
+    :root {
+      --teal: #0f6e56;
+      --teal-light: #e1f5ee;
+      --teal-mid: #1d9e75;
+      --teal-dark: #085041;
+      --gray-bg: #f8faf9;
+      --gray-border: #d1d9d6;
+      --text: #1a2e28;
+      --text-muted: #4a6860;
+      --white: #ffffff;
+      --red: #e24b4a;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15,110,86,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--gray-bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.2rem; font-weight: 700; color: var(--teal); letter-spacing: -0.3px; }
+    .logo span { color: var(--text); }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { text-decoration: none; color: var(--text-muted); font-size: 14px; transition: color 0.2s; }
+    nav ul a:hover { color: var(--teal); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-mid) 100%);
+      color: white;
+      text-align: center;
+      padding: 4rem 2rem 5rem;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 0.75rem; line-height: 1.2; }
+    .hero p { font-size: 1.1rem; opacity: 0.88; max-width: 520px; margin: 0 auto 2rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 0.65rem 1.5rem;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-white { background: white; color: var(--teal-dark); }
+    .btn-white:hover { background: var(--teal-light); }
+    .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.6); }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+    /* TABS */
+    .tabs-wrapper {
+      max-width: 860px;
+      margin: -2rem auto 0;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 10;
+    }
+    .tabs {
+      background: white;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-border);
+      overflow: hidden;
+    }
+    .tab-btns {
+      display: flex;
+      border-bottom: 1px solid var(--gray-border);
+      background: var(--gray-bg);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tab-btn.active {
+      background: white;
+      color: var(--teal);
+      border-bottom: 2.5px solid var(--teal);
+    }
+    .tab-btn:hover:not(.active) { background: white; color: var(--text); }
+    .tab-icon { font-size: 18px; }
+    .tab-panel { display: none; padding: 2rem; }
+    .tab-panel.active { display: block; }
+
+    /* FORM */
+    .form-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .form-subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 1.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    input, select, textarea {
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal-mid);
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.1);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .radio-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .radio-opt input[type="radio"] { accent-color: var(--teal); width: 16px; height: 16px; }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+    .checkbox-row input[type="checkbox"] { accent-color: var(--teal); margin-top: 2px; }
+    .divider { border: none; border-top: 1px solid var(--gray-border); margin: 1.5rem 0; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1rem;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--teal);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover { background: var(--teal-dark); }
+    .success-msg {
+      display: none;
+      background: var(--teal-light);
+      border: 1px solid #9fe1cb;
+      color: var(--teal-dark);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      font-size: 14px;
+    }
+
+    /* CHATBOT */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+    .chat-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .chat-status { font-size: 12px; color: var(--teal); }
+    .chat-box {
+      height: 340px;
+      overflow-y: auto;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 12px;
+      padding: 1rem;
+      background: var(--gray-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      scroll-behavior: smooth;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .msg.bot {
+      background: white;
+      border: 1px solid var(--gray-border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      background: var(--teal);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.typing {
+      background: white;
+      border: 1px solid var(--gray-border);
+      align-self: flex-start;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    .quick-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0.75rem 0;
+    }
+    .quick-q {
+      padding: 5px 12px;
+      border: 1.5px solid var(--teal-mid);
+      color: var(--teal-dark);
+      background: var(--teal-light);
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-q:hover { background: var(--teal-mid); color: white; }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 0.75rem;
+    }
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .chat-input:focus { outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+    .send-btn {
+      padding: 10px 18px;
+      background: var(--teal);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .send-btn:hover { background: var(--teal-dark); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .api-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 6px;
+      border-left: 3px solid var(--teal-mid);
+    }
+
+    /* INFO CARDS */
+    .info-section {
+      max-width: 860px;
+      margin: 3rem auto;
+      padding: 0 1rem 3rem;
+    }
+    .info-section h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .info-section p { color: var(--text-muted); margin-bottom: 2rem; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .card {
+      background: white;
+      border: 1px solid var(--gray-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: var(--shadow); }
+    .card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 0.3rem; }
+    .card p { font-size: 13px; color: var(--text-muted); }
+
+    /* FOOTER */
+    footer {
+      background: var(--teal-dark);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 13px;
+    }
+    footer strong { color: white; }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.7rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Care<span>Connect</span></div>
+  <ul>
+    <li><a href="#register">Register</a></li>
+    <li><a href="#chatbot">AI Assistant</a></li>
+    <li><a href="#services">Services</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🏥 Community Healthcare Portal</div>
+  <h1>Your Health, Our Priority</h1>
+  <p>Register as a patient or volunteer, and get instant answers from our AI health assistant — available 24/7.</p>
+  <div class="hero-btns">
+    <a href="#register" class="btn btn-white">Register Now</a>
+    <a href="#chatbot" class="btn btn-outline">Ask AI Assistant</a>
+  </div>
+</div>
+
+<!-- MAIN TABS -->
+<div class="tabs-wrapper" id="register">
+  <div class="tabs">
+    <div class="tab-btns">
+      <button class="tab-btn active" onclick="showTab('form', this)">
+        <span class="tab-icon">📋</span> Patient Registration
+      </button>
+      <button class="tab-btn" onclick="showTab('chat', this)" id="chatbot">
+        <span class="tab-icon">🤖</span> AI Health Assistant
+      </button>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+    <div class="tab-panel active" id="tab-form">
+      <div class="form-title">Patient / Volunteer Registration</div>
+      <div class="form-subtitle">Fill in your details to register. All fields marked * are required.</div>
+
+      <div class="section-label">Registration Type</div>
+      <div class="radio-group">
+        <label class="radio-opt"><input type="radio" name="reg_type" value="patient" checked> 🏥 Patient</label>
+        <label class="radio-opt"><input type="radio" name="reg_type" value="volunteer"> 🤝 Volunteer</label>
+        <label class="radio-opt"><input type="radio" name="reg_type" value="caregiver"> 👨‍👩‍👧 Caregiver</label>
+      </div>
+      <hr class="divider">
+
+      <div class="section-label">Personal Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" id="fname" placeholder="e.g. Priya" />
+        </div>
+        <div class="form-group">
+          <label>Last Name *</label>
+          <input type="text" id="lname" placeholder="e.g. Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Date of Birth *</label>
+          <input type="date" id="dob" />
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">Select gender</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="phone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group full">
+          <label>Address</label>
+          <input type="text" id="address" placeholder="Street, City, State, PIN" />
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Health Information (Patients Only)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select id="blood">
+            <option value="">Select blood group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Primary Concern</label>
+          <select id="concern">
+            <option value="">Select concern</option>
+            <option>General Checkup</option>
+            <option>Mental Health</option>
+            <option>Chronic Disease Management</option>
+            <option>Maternal/Child Health</option>
+            <option>Emergency Care</option>
+            <option>Vaccination</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Known Allergies / Medical Notes</label>
+          <textarea id="notes" placeholder="List any known allergies, ongoing medications, or special medical needs..."></textarea>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Emergency Contact</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Contact Name</label>
+          <input type="text" id="ec_name" placeholder="Name" />
+        </div>
+        <div class="form-group">
+          <label>Contact Phone</label>
+          <input type="tel" id="ec_phone" placeholder="Phone number" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="consent" />
+        I agree to share my information with CareConnect's healthcare team for treatment purposes.
+      </label>
+
+      <button class="submit-btn" onclick="submitForm()">✅ Submit Registration</button>
+      <div class="success-msg" id="successMsg">
+        🎉 <strong>Registration successful!</strong> We've received your information. Our team will contact you within 24 hours. Your reference ID: <strong id="refId"></strong>
+      </div>
+    </div>
+
+    <!-- AI CHATBOT -->
+    <div class="tab-panel" id="tab-chat">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div style="font-weight: 700;">CareBot – AI Health Assistant</div>
+          <div class="chat-status">● Online · Powered by Groq AI (LLaMA 3)</div>
+        </div>
+      </div>
+
+      <div class="quick-questions">
+        <span style="font-size:12px;color:var(--text-muted);align-self:center;">Quick questions:</span>
+        <button class="quick-q" onclick="sendQuick('What documents do I need to register?')">Registration docs?</button>
+        <button class="quick-q" onclick="sendQuick('What services does CareConnect offer?')">Services offered?</button>
+        <button class="quick-q" onclick="sendQuick('How do I book an appointment?')">Book appointment?</button>
+        <button class="quick-q" onclick="sendQuick('Is there free treatment available?')">Free treatment?</button>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">
+          👋 Hello! I'm <strong>CareBot</strong>, your AI health assistant at CareConnect.<br><br>
+          I can answer questions about our services, registration process, available healthcare programs, and general health guidance. How can I help you today?
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" type="text" placeholder="Ask me anything about our healthcare services..." onkeydown="if(event.key==='Enter')sendMessage()" />
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send ➤</button>
+      </div>
+
+      <div class="api-note">
+        ⚡ Powered by <strong>Groq AI · LLaMA 3</strong> (free tier) · Chatbot is active and ready.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO CARDS -->
+<div class="info-section" id="services">
+  <h2>Our Healthcare Services</h2>
+  <p>Accessible, affordable, and community-driven care for everyone.</p>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🩺</div>
+      <h3>General Consultations</h3>
+      <p>Connect with qualified doctors for checkups, diagnoses, and treatment plans.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>Mental Health Support</h3>
+      <p>Counseling and mental wellness programs available free for registered patients.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💉</div>
+      <h3>Vaccination Drives</h3>
+      <p>Monthly community vaccination camps — register to get notified about the next one.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤝</div>
+      <h3>Volunteer Programs</h3>
+      <p>Healthcare students and professionals can sign up to volunteer and give back.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>CareConnect Healthcare Portal</strong> · Built as part of an NGO internship assignment<br>
+  <span style="font-size:11px;opacity:0.6;">Tech Stack: HTML · CSS · JavaScript · Groq AI (LLaMA 3)</span>
+</footer>
+
+<script>
+  // TAB SWITCHING
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // FORM SUBMISSION
+  function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    const lname = document.getElementById('lname').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const consent = document.getElementById('consent').checked;
+    if (!fname || !lname || !phone) { alert('Please fill in all required fields (Name, Phone).'); return; }
+    if (!consent) { alert('Please agree to our data sharing policy to proceed.'); return; }
+    const refId = 'CC-' + Date.now().toString().slice(-6);
+    document.getElementById('refId').textContent = refId;
+    document.getElementById('successMsg').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('successMsg').offsetTop - 100, behavior: 'smooth' });
+  }
+
+  // Groq API Key
+  const GROQ_API_KEY =  CONFIG?.GROQ_API_KEY || '';
+  const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+  const SYSTEM_PROMPT = `You are CareBot, the AI health assistant for CareConnect — a community healthcare NGO portal in India.
+Your role is to help users with:
+- Understanding the registration process (patient, volunteer, caregiver)
+- Learning about services: general consultations, mental health support, vaccination drives, volunteering
+- Answering general health FAQs
+- Guiding people to the right healthcare resources
+- Providing basic health education
+
+Keep responses concise (2-4 sentences), warm, and helpful. Always suggest consulting a real doctor for medical diagnoses.
+If asked about topics unrelated to healthcare or CareConnect, gently redirect to healthcare topics.`;
+
+  const chatHistory = [
+    { role: 'system', content: SYSTEM_PROMPT }
+  ];
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    appendMsg(msg, 'user');
+    chatHistory.push({ role: 'user', content: msg });
+
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    const typing = appendMsg('CareBot is thinking...', 'typing');
+
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          messages: chatHistory,
+          max_tokens: 300,
+          temperature: 0.7
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error.message);
+
+      const reply = data.choices?.[0]?.message?.content || 'Sorry, I could not get a response. Please try again.';
+
+      typing.remove();
+      appendMsg(reply, 'bot');
+      chatHistory.push({ role: 'assistant', content: reply });
+
+    } catch (e) {
+      typing.remove();
+      appendMsg('⚠️ Error: ' + (e.message || 'Something went wrong. Please try again.'), 'bot');
+    }
+
+    btn.disabled = false;
+  }
+
+  function appendMsg(text, type) {
+    const box = document.getElementById('chatBox');
+    const el = document.createElement('div');
+    el.className = 'msg ' + type;
+    el.innerHTML = text;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+
+  function sendQuick(q) {
+    document.getElementById('chatInput').value = q;
+    sendMessage();
+  }
+</script>
+</body>
+</html>
